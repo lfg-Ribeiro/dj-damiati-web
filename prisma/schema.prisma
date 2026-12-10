@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+}
+
+enum EventCategory {
+  UNIVERSITARIO
+  CASAMENTO
+  CORPORATIVO
+  ELETRONICO
+  OUTRO
+}
+
+enum EventVisibility {
+  PUBLIC
+  PRIVATE_BLOCKED
+}
+
+enum EventStatus {
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum MediaType {
+  PHOTO
+  VIDEO
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(EDITOR)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+/// Registro único (id = "default") com o conteúdo institucional do site.
+model SiteSettings {
+  id                     String    @id @default("default")
+  artistName             String
+  tagline                String
+  bioShort               String
+  bioFull                String
+  whatsappNumber         String
+  whatsappDefaultMessage String
+  instagramUrl           String?
+  soundcloudUrl          String?
+  spotifyUrl             String?
+  youtubeUrl             String?
+  contactEmail           String?
+  baseCity               String
+  pressKitUrl            String?
+  pressKitUpdatedAt      DateTime?
+  techRiderUrl           String?
+  techRiderUpdatedAt     DateTime?
+  featuredArtists        String[]
+  seoTitle               String?
+  seoDescription         String?
+  updatedAt              DateTime  @updatedAt
+}
+
+model Event {
+  id         String          @id @default(cuid())
+  title      String
+  /// Dia do evento, gravado às 12:00 UTC para nunca mudar de data por fuso. O horário fica em startTime.
+  eventDate  DateTime
+  /// Horário local no formato "HH:mm".
+  startTime  String?
+  city       String
+  state      String
+  venue      String?
+  category   EventCategory
+  visibility EventVisibility @default(PUBLIC)
+  status     EventStatus     @default(CONFIRMED)
+  ticketUrl  String?
+  featured   Boolean         @default(false)
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+
+  @@index([status, eventDate])
+}
+
+model ServicePackage {
+  id                    String   @id @default(cuid())
+  title                 String
+  slug                  String   @unique
+  subtitle              String
+  description           String
+  musicalStyles         String[]
+  durationInfo          String
+  equipmentInfo         String
+  customWhatsappMessage String
+  displayOrder          Int
+  active                Boolean  @default(true)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([active, displayOrder])
+}
+
+model MediaItem {
+  id           String        @id @default(cuid())
+  title        String
+  type         MediaType
+  url          String
+  thumbnailUrl String?
+  category     EventCategory
+  eventDate    DateTime?
+  featured     Boolean       @default(false)
+  displayOrder Int           @default(0)
+  createdAt    DateTime      @default(now())
+
+  @@index([category, displayOrder])
+}
