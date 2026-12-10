@@ -8,7 +8,7 @@ import { loginAction, type LoginState } from "@/app/admin/login/actions";
 const initialState: LoginState = {};
 
 const inputClass =
-  "h-12 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-4 text-base text-zinc-100 outline-none transition-colors placeholder:text-zinc-500 focus-visible:border-orange-500 focus-visible:ring-2 focus-visible:ring-orange-500/40 aria-invalid:border-red-400";
+  "h-12 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-4 text-base text-zinc-100 outline-none transition-colors placeholder:text-zinc-500 focus-visible:border-[#F97316] focus-visible:ring-2 focus-visible:ring-[#F97316]/40 aria-invalid:border-red-400";
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
@@ -76,7 +76,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-orange-500 font-semibold text-zinc-950 transition-colors outline-none hover:bg-orange-400 focus-visible:ring-2 focus-visible:ring-orange-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090B] disabled:cursor-wait disabled:opacity-70"
+        className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#F97316] font-semibold text-zinc-950 transition-colors outline-none hover:bg-[#FB923C] focus-visible:ring-2 focus-visible:ring-[#FDBA74] focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090B] disabled:cursor-wait disabled:opacity-70"
       >
         {pending ? (
           <>

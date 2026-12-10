@@ -1,6 +1,6 @@
 "use server";
 
-import { AuthError } from "next-auth";
+import { AuthError, CredentialsSignin } from "next-auth";
 import { z } from "zod";
 
 import { signIn } from "@/lib/auth";
@@ -26,6 +26,20 @@ function safeCallbackUrl(value: FormDataEntryValue | null): string {
   }
 }
 
+function loginErrorMessage(error: AuthError): string {
+  if (!(error instanceof CredentialsSignin)) {
+    return "Não foi possível entrar agora. Tente novamente em instantes.";
+  }
+
+  const rateLimited = /^rate_limited:(\d+)$/.exec(error.code);
+  if (rateLimited) {
+    const minutes = Number(rateLimited[1]);
+    return `Muitas tentativas seguidas. Aguarde ${minutes} ${minutes === 1 ? "minuto" : "minutos"} e tente novamente.`;
+  }
+
+  return "E-mail ou senha incorretos.";
+}
+
 export async function loginAction(_previous: LoginState, formData: FormData): Promise<LoginState> {
   const rawEmail = formData.get("email");
   const email = typeof rawEmail === "string" ? rawEmail : "";
@@ -42,13 +56,7 @@ export async function loginAction(_previous: LoginState, formData: FormData): Pr
     });
   } catch (error) {
     if (error instanceof AuthError) {
-      return {
-        email,
-        message:
-          error.type === "CredentialsSignin"
-            ? "E-mail ou senha incorretos."
-            : "Não foi possível entrar agora. Tente novamente em instantes.",
-      };
+      return { email, message: loginErrorMessage(error) };
     }
     // O redirecionamento de sucesso do Next.js também chega aqui e precisa seguir adiante.
     throw error;

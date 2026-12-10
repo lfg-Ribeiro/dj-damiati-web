@@ -33,7 +33,7 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
           <p className="text-5xl leading-none font-black tracking-tighter uppercase">
             {siteConfig.brandName}
           </p>
-          <div aria-hidden className="mt-5 h-1 w-14 bg-orange-500" />
+          <div aria-hidden className="mt-5 h-1 w-14 bg-[#F97316]" />
           <h1 className="mt-5 text-base text-zinc-400">Entre para gerenciar o site.</h1>
         </header>
 

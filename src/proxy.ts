@@ -5,7 +5,11 @@ import { authConfig } from "@/lib/auth.config";
 
 const { auth } = NextAuth(authConfig);
 
-export default auth((request) => {
+/**
+ * Primeira barreira: manda quem não tem sessão para o login. A checagem que vale de fato
+ * (conta ativa e role) acontece no servidor, em requireUser/requireRole/authorize.
+ */
+export const proxy = auth((request) => {
   const { pathname, search } = request.nextUrl;
 
   if (request.auth || pathname === "/admin/login") {

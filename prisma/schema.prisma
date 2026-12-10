@@ -126,3 +126,15 @@ model MediaItem {
 
   @@index([category, displayOrder])
 }
+
+/// Tentativas de login com falha, usadas para o limite de tentativas. Registros com mais de
+/// 15 minutos são apagados automaticamente a cada nova falha.
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  /// Hash SHA-256 da chave (e-mail + IP, ou só IP). Não guarda e-mail nem IP em texto.
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+  @@index([createdAt])
+}

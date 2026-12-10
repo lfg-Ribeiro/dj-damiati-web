@@ -6,9 +6,13 @@ import { cache } from "react";
 
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { hasRole } from "@/lib/roles";
 
 export class AuthorizationError extends Error {
-  constructor(message: string) {
+  constructor(
+    message: string,
+    readonly status: 401 | 403,
+  ) {
     super(message);
     this.name = "AuthorizationError";
   }
@@ -37,17 +41,22 @@ export async function requireUser() {
   return user;
 }
 
+/** Para páginas restritas: quem não tem a role mínima volta para a visão geral. */
+export async function requireRole(minimum: Role) {
+  const user = await requireUser();
+  if (!hasRole(user.role, minimum)) redirect("/admin");
+  return user;
+}
+
 /**
- * Para Server Actions: chame na primeira linha, antes de qualquer mutação.
- *
- *   await authorize("ADMIN");            // somente ADMIN
- *   await authorize("ADMIN", "EDITOR");  // ambos
+ * Para Server Actions e Route Handlers: chame antes de qualquer leitura sensível ou mutação.
+ * A role é mínima: `authorize("EDITOR")` aceita EDITOR e ADMIN; `authorize("ADMIN")`, só ADMIN.
  */
-export async function authorize(...roles: [Role, ...Role[]]) {
+export async function authorize(minimum: Role) {
   const user = await getCurrentUser();
-  if (!user) throw new AuthorizationError("Sessão expirada. Entre novamente.");
-  if (!roles.includes(user.role)) {
-    throw new AuthorizationError("Você não tem permissão para esta ação.");
+  if (!user) throw new AuthorizationError("Sessão expirada. Entre novamente.", 401);
+  if (!hasRole(user.role, minimum)) {
+    throw new AuthorizationError("Você não tem permissão para esta ação.", 403);
   }
   return user;
 }
