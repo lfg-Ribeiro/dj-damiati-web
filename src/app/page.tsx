@@ -76,7 +76,12 @@ export default async function HomePage() {
         ) : null}
         <AgendaSection events={data.events} whatsappHref={whatsappHref} />
         {data.media.length > 0 ? <GallerySection items={data.media} /> : null}
-        <BookingSection settings={settings} photos={data.media.filter((item) => item.type === "PHOTO")} whatsappHref={whatsappHref} />
+        <BookingSection
+          settings={settings}
+          photos={data.media.filter((item) => item.type === "PHOTO")}
+          allPhotos={data.downloadPhotos}
+          whatsappHref={whatsappHref}
+        />
       </main>
       <SiteFooter settings={settings} links={links} whatsappHref={whatsappHref} year={data.year} />
       <WhatsappFloat href={whatsappHref} />

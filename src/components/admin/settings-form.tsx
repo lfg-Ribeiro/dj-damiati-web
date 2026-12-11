@@ -74,6 +74,19 @@ export function SettingsForm({ action, settings }: { action: FormAction; setting
         </div>
       </Section>
 
+      <Section title="Material para contratantes" description="Aparece junto das fotos oficiais, na Central do Contratante.">
+        <TextField
+          name="mediaKitUrl"
+          label="Link do media kit completo"
+          type="url"
+          inputMode="url"
+          placeholder="https://drive.google.com/…"
+          defaultValue={value("mediaKitUrl")}
+          error={err("mediaKitUrl")}
+          hint="Opcional. Pasta no Drive, Dropbox ou similar com mais fotos e vídeos. O site já oferece o ZIP com as fotos da galeria."
+        />
+      </Section>
+
       <Section title="Google e compartilhamento" description="Título e descrição exibidos nos resultados de busca.">
         <TextField name="seoTitle" label="Título SEO" defaultValue={value("seoTitle")} error={err("seoTitle")} hint="Até 70 caracteres." maxLength={70} />
         <TextAreaField name="seoDescription" label="Descrição SEO" rows={3} defaultValue={value("seoDescription")} error={err("seoDescription")} hint="Até 170 caracteres." maxLength={170} />

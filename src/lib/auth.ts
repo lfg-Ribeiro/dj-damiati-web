@@ -2,9 +2,10 @@ import "server-only";
 
 import { compare } from "bcryptjs";
 import NextAuth, { CredentialsSignin } from "next-auth";
+import type { NextRequest } from "next/server";
 import Credentials from "next-auth/providers/credentials";
 
-import { authConfig } from "@/lib/auth.config";
+import { authConfig, ignoreLocalAuthUrlOnVercel } from "@/lib/auth.config";
 import { prisma } from "@/lib/prisma";
 import { checkLoginRateLimit, clearLoginAttempts, getClientIp, recordFailedLogin } from "@/lib/rate-limit";
 import { loginSchema } from "@/lib/validations/auth";
@@ -24,7 +25,7 @@ class LoginRateLimitedError extends CredentialsSignin {
   }
 }
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+const nextAuth = NextAuth({
   ...authConfig,
   providers: [
     Credentials({
@@ -57,3 +58,32 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
 });
+
+type RouteHandler = (request: NextRequest) => Promise<Response>;
+const withAuthUrlCheck =
+  (handler: RouteHandler): RouteHandler =>
+  (request) => {
+    ignoreLocalAuthUrlOnVercel();
+    return handler(request);
+  };
+
+// Mesmas funções do Auth.js, com a checagem de AUTH_URL antes de cada chamada.
+export const handlers = {
+  GET: withAuthUrlCheck(nextAuth.handlers.GET),
+  POST: withAuthUrlCheck(nextAuth.handlers.POST),
+};
+
+export const auth = ((...args: Parameters<typeof nextAuth.auth>) => {
+  ignoreLocalAuthUrlOnVercel();
+  return nextAuth.auth(...args);
+}) as typeof nextAuth.auth;
+
+export const signIn: typeof nextAuth.signIn = (...args) => {
+  ignoreLocalAuthUrlOnVercel();
+  return nextAuth.signIn(...args);
+};
+
+export const signOut: typeof nextAuth.signOut = (...args) => {
+  ignoreLocalAuthUrlOnVercel();
+  return nextAuth.signOut(...args);
+};

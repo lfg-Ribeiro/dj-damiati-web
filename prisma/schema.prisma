@@ -65,6 +65,8 @@ model SiteSettings {
   baseCity               String
   pressKitUrl            String?
   pressKitUpdatedAt      DateTime?
+  /// Link externo opcional (Drive, Dropbox…) com o media kit completo.
+  mediaKitUrl            String?
   techRiderUrl           String?
   techRiderUpdatedAt     DateTime?
   /// Obsoleto desde a Etapa 6: os artistas ficam em FeaturedArtist. Mantido só para a

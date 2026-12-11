@@ -29,6 +29,8 @@ export type PublicEvent = {
   year: string;
 };
 
+export type DownloadPhoto = { id: string; title: string; url: string };
+
 export type PublicArtist = { id: string; name: string; logoUrl: string | null };
 
 export type PublicMedia = {
@@ -46,6 +48,8 @@ export type PublicMedia = {
 
 const MAX_EVENTS = 40;
 const MAX_MEDIA = 60;
+/** Limite do pacote "Baixar todas": evita ZIPs gigantes no celular do contratante. */
+const MAX_DOWNLOAD_PHOTOS = 200;
 
 /**
  * Tudo o que a landing page mostra, numa consulta em cache. Fica válido por até 1 hora
@@ -60,7 +64,7 @@ export async function getPublicSiteData() {
   const now = new Date();
   const today = startOfToday(now);
 
-  const [settings, packages, events, media, artistRows] = await Promise.all([
+  const [settings, packages, events, media, artistRows, downloadPhotos] = await Promise.all([
     prisma.siteSettings.findUnique({ where: { id: "default" } }),
     prisma.servicePackage.findMany({
       where: { active: true },
@@ -88,6 +92,12 @@ export async function getPublicSiteData() {
     prisma.featuredArtist.findMany({
       orderBy: [{ displayOrder: "asc" }, { createdAt: "asc" }],
       select: { id: true, name: true, logoUrl: true, active: true },
+    }),
+    prisma.mediaItem.findMany({
+      where: { type: "PHOTO" },
+      orderBy: [{ featured: "desc" }, { displayOrder: "asc" }, { createdAt: "desc" }],
+      take: MAX_DOWNLOAD_PHOTOS,
+      select: { id: true, title: true, url: true },
     }),
   ]);
 
@@ -152,11 +162,13 @@ export async function getPublicSiteData() {
       pressKitUrl: settings.pressKitUrl,
       pressKitUpdatedAt: settings.pressKitUpdatedAt ? formatMoment(settings.pressKitUpdatedAt).split(",")[0] : null,
       techRiderUrl: settings.techRiderUrl,
+      mediaKitUrl: settings.mediaKitUrl,
       techRiderUpdatedAt: settings.techRiderUpdatedAt ? formatMoment(settings.techRiderUpdatedAt).split(",")[0] : null,
       updatedAt: settings.updatedAt,
     },
     packages,
     artists,
+    downloadPhotos: downloadPhotos satisfies DownloadPhoto[],
     events: publicEvents,
     media: publicMedia,
     heroPhoto: heroPhoto ?? null,

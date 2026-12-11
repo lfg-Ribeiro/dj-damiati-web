@@ -1,10 +1,11 @@
-import { Download, FileText, Images, MessageCircle } from "lucide-react";
+import { Download, ExternalLink, FileText, Images, MessageCircle } from "lucide-react";
 import Image from "next/image";
 
+import { DownloadAllPhotos } from "@/components/site/download-all-photos";
 import { QuoteForm } from "@/components/site/quote-form";
 import { SectionHeading } from "@/components/site/section-heading";
 import { site } from "@/components/site/styles";
-import type { PublicMedia, PublicSettings } from "@/lib/public-data";
+import type { DownloadPhoto, PublicMedia, PublicSettings } from "@/lib/public-data";
 import { slugify } from "@/lib/slug";
 
 function DocumentCard({ title, description, url, updatedAt }: { title: string; description: string; url: string; updatedAt: string | null }) {
@@ -39,7 +40,17 @@ function downloadUrl(photo: PublicMedia, index: number) {
   return { href: url.toString(), name };
 }
 
-function MediaKit({ photos, artistName }: { photos: PublicMedia[]; artistName: string }) {
+function MediaKit({
+  photos,
+  allPhotos,
+  artistName,
+  externalUrl,
+}: {
+  photos: PublicMedia[];
+  allPhotos: DownloadPhoto[];
+  artistName: string;
+  externalUrl: string | null;
+}) {
   const shown = photos.slice(0, MEDIA_KIT_LIMIT);
   return (
     <div className="reveal rounded-3xl border border-zinc-800 bg-surface/80 p-6 sm:p-10 lg:col-span-2">
@@ -51,9 +62,19 @@ function MediaKit({ photos, artistName }: { photos: PublicMedia[]; artistName: s
           </p>
           <h3 className="mt-3 font-display text-2xl font-extrabold uppercase sm:text-3xl">Fotos oficiais para divulgação</h3>
           <p className="mt-2 max-w-2xl text-muted">
-            Imagens em alta resolução liberadas para flyers e posts de eventos com {artistName}. Toque na foto para baixar.
+            Imagens em alta resolução liberadas para flyers e posts de eventos com {artistName}. Baixe todas de uma vez ou
+            toque numa foto para baixar só ela.
           </p>
         </div>
+      </div>
+      <div className="mt-6 flex flex-wrap items-start gap-3">
+        <DownloadAllPhotos photos={allPhotos} artistName={artistName} />
+        {externalUrl ? (
+          <a href={externalUrl} target="_blank" rel="noopener noreferrer" className={site.buttonOutline}>
+            <ExternalLink aria-hidden className="size-4" />
+            Media kit completo
+          </a>
+        ) : null}
       </div>
       <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {shown.map((photo, index) => {
@@ -83,10 +104,12 @@ function MediaKit({ photos, artistName }: { photos: PublicMedia[]; artistName: s
 export function BookingSection({
   settings,
   photos,
+  allPhotos,
   whatsappHref,
 }: {
   settings: PublicSettings;
   photos: PublicMedia[];
+  allPhotos: DownloadPhoto[];
   whatsappHref: string;
 }) {
   const hasDocuments = Boolean(settings.pressKitUrl || settings.techRiderUrl);
@@ -146,7 +169,9 @@ export function BookingSection({
           <QuoteForm whatsappNumber={settings.whatsappNumber} intro={settings.whatsappDefaultMessage} />
         </div>
 
-        {photos.length > 0 ? <MediaKit photos={photos} artistName={settings.artistName} /> : null}
+        {photos.length > 0 ? (
+          <MediaKit photos={photos} allPhotos={allPhotos} artistName={settings.artistName} externalUrl={settings.mediaKitUrl} />
+        ) : null}
       </div>
     </section>
   );

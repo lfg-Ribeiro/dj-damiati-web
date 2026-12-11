@@ -1,13 +1,15 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, ExternalLink, Expand, Play, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink, Expand, LoaderCircle, Play, X } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type TouchEvent } from "react";
 
 import { site } from "@/components/site/styles";
 import type { PublicMedia } from "@/lib/public-data";
 
 type Filter = "ALL" | "PHOTO" | "VIDEO";
+const SWIPE_MIN_PX = 50;
+
 const FILTERS: { value: Filter; label: string }[] = [
   { value: "ALL", label: "Todos" },
   { value: "PHOTO", label: "Fotos" },
@@ -17,7 +19,9 @@ const FILTERS: { value: Filter; label: string }[] = [
 export function Gallery({ items }: { items: PublicMedia[] }) {
   const [filter, setFilter] = useState<Filter>("ALL");
   const [openId, setOpenId] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState<ReadonlySet<string>>(() => new Set());
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const touchStartX = useRef<number | null>(null);
 
   const hasBoth = items.some((item) => item.type === "PHOTO") && items.some((item) => item.type === "VIDEO");
   const visible = filter === "ALL" ? items : items.filter((item) => item.type === filter);
@@ -35,6 +39,33 @@ export function Gallery({ items }: { items: PublicMedia[] }) {
   function step(direction: 1 | -1) {
     if (photoIndex < 0 || photos.length < 2) return;
     setOpenId(photos[(photoIndex + direction + photos.length) % photos.length].id);
+  }
+
+  function markLoaded(id: string) {
+    setLoaded((current) => (current.has(id) ? current : new Set(current).add(id)));
+  }
+
+  /**
+   * Pré-carregamento: a foto atual, a anterior e a seguinte ficam montadas ao mesmo tempo,
+   * empilhadas, e só a atual aparece. O navegador baixa e decodifica as vizinhas em segundo
+   * plano com o mesmo tamanho otimizado (srcset/sizes) da foto ampliada, então trocar de foto é
+   * instantâneo. Como cada camada tem key = id, a vizinha já carregada vira a atual sem recarregar.
+   */
+  const stage =
+    photoIndex >= 0
+      ? [...new Set([-1, 0, 1].map((offset) => photos[(photoIndex + offset + photos.length) % photos.length]))]
+      : [];
+
+  function onTouchStart(event: TouchEvent) {
+    touchStartX.current = event.touches[0]?.clientX ?? null;
+  }
+
+  function onTouchEnd(event: TouchEvent) {
+    const start = touchStartX.current;
+    touchStartX.current = null;
+    const end = event.changedTouches[0]?.clientX;
+    if (start === null || end === undefined || Math.abs(end - start) < SWIPE_MIN_PX) return;
+    step(end < start ? 1 : -1);
   }
 
   return (
@@ -121,9 +152,40 @@ export function Gallery({ items }: { items: PublicMedia[] }) {
               </button>
             </div>
 
-            <div className="relative min-h-0 flex-1" onClick={(event) => event.target === event.currentTarget && setOpenId(null)}>
+            <div
+              className="relative min-h-0 flex-1"
+              onClick={(event) => event.target === event.currentTarget && setOpenId(null)}
+              onTouchStart={onTouchStart}
+              onTouchEnd={onTouchEnd}
+            >
               {current.type === "PHOTO" ? (
-                <Image src={current.url} alt={current.title} fill sizes="100vw" className="object-contain p-2 sm:p-8" />
+                <>
+                  {stage.map((photo) => {
+                    const active = photo.id === current.id;
+                    return (
+                      <Image
+                        key={photo.id}
+                        src={photo.url}
+                        alt={active ? photo.title : ""}
+                        aria-hidden={active ? undefined : true}
+                        fill
+                        sizes="100vw"
+                        loading="eager"
+                        onLoad={() => markLoaded(photo.id)}
+                        onClick={(event) => event.target === event.currentTarget && setOpenId(null)}
+                        className={`object-contain p-2 transition-opacity duration-200 sm:p-8 ${active ? "opacity-100" : "pointer-events-none opacity-0"}`}
+                      />
+                    );
+                  })}
+                  {loaded.has(current.id) ? null : (
+                    <span role="status" className="pointer-events-none absolute inset-0 flex animate-rise items-center justify-center [animation-delay:150ms]">
+                      <span className="flex items-center gap-2 rounded-full bg-ink/80 px-4 py-2 text-sm text-muted backdrop-blur">
+                        <LoaderCircle aria-hidden className="size-4 animate-spin text-brand" />
+                        Carregando foto…
+                      </span>
+                    </span>
+                  )}
+                </>
               ) : current.embedUrl ? (
                 <div className="flex h-full items-center justify-center px-2 sm:px-8">
                   <div className="aspect-video w-full max-w-6xl overflow-hidden rounded-xl bg-black">

@@ -27,6 +27,7 @@ export const settingsSchema = z.object({
   youtubeUrl: optionalUrl,
   contactEmail: optionalEmail,
   baseCity: requiredText("a cidade base", 120),
+  mediaKitUrl: optionalUrl,
   seoTitle: optionalText(70),
   seoDescription: optionalText(170),
 });
