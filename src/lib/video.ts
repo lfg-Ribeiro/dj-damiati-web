@@ -3,6 +3,8 @@ export type ParsedVideo = {
   /** Link padronizado que fica gravado. */
   url: string;
   thumbnailUrl: string | null;
+  /** Endereço do player embutido (YouTube sem cookies de rastreamento). */
+  embedUrl: string;
 };
 
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
@@ -35,6 +37,7 @@ export function parseVideoUrl(input: string): ParsedVideo | null {
       provider: "youtube",
       url: `https://www.youtube.com/watch?v=${youtubeId}`,
       thumbnailUrl: `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`,
+      embedUrl: `https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0`,
     };
   }
 
@@ -44,7 +47,12 @@ export function parseVideoUrl(input: string): ParsedVideo | null {
       // Vídeos não listados do Vimeo têm um código extra, no caminho ou em ?h=.
       const hash = match[2] ?? url.searchParams.get("h");
       const safeHash = hash && /^[0-9a-f]{6,20}$/.test(hash) ? `/${hash}` : "";
-      return { provider: "vimeo", url: `https://vimeo.com/${match[1]}${safeHash}`, thumbnailUrl: null };
+      return {
+        provider: "vimeo",
+        url: `https://vimeo.com/${match[1]}${safeHash}`,
+        thumbnailUrl: null,
+        embedUrl: `https://player.vimeo.com/video/${match[1]}?autoplay=1${safeHash ? `&h=${safeHash.slice(1)}` : ""}`,
+      };
     }
   }
 

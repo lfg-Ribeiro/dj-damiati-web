@@ -1,12 +1,13 @@
 import "server-only";
 
 import { Prisma } from "@prisma/client";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 
 import type { ActionState } from "@/lib/action-state";
 import { AuthorizationError } from "@/lib/authorization";
+import { PUBLIC_SITE_TAG } from "@/lib/cache-tags";
 
 export function invalidFields(error: z.ZodError): ActionState {
   return {
@@ -35,6 +36,8 @@ export function actionError(error: unknown): ActionState {
 
 /** Atualiza o site público e todas as páginas do painel depois de uma alteração. */
 export function revalidateSite() {
+  // Expira na hora os dados em cache da landing page (ver getPublicSiteData).
+  updateTag(PUBLIC_SITE_TAG);
   revalidatePath("/");
   revalidatePath("/admin", "layout");
 }

@@ -53,7 +53,7 @@ export function DocumentUploader({ kind, title, description, currentUrl, updated
   return (
     <section aria-labelledby={`${kind}-title`} className={`${ui.card} flex flex-col p-5 sm:p-6`}>
       <div className="flex items-start gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#F97316]/10 text-[#F97316]">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#EF4444]/10 text-[#EF4444]">
           <FileText aria-hidden className="size-5" />
         </span>
         <div>

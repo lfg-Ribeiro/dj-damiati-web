@@ -1,69 +1,85 @@
-import Image from "next/image";
+import type { Metadata } from "next";
 
-export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+import { AgendaSection } from "@/components/site/agenda-section";
+import { Authority } from "@/components/site/authority";
+import { BookingSection } from "@/components/site/booking-section";
+import { GallerySection } from "@/components/site/gallery-section";
+import { Hero } from "@/components/site/hero";
+import { JsonLd } from "@/components/site/json-ld";
+import { PackagesSection } from "@/components/site/packages-section";
+import { SiteFooter } from "@/components/site/site-footer";
+import { SiteHeader, type NavLink } from "@/components/site/site-header";
+import { WhatsappFloat } from "@/components/site/whatsapp-float";
+import { siteConfig } from "@/config/site";
+import { getPublicSiteData } from "@/lib/public-data";
+import { whatsappUrl } from "@/lib/whatsapp";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings, heroPhoto } = await getPublicSiteData();
+  if (!settings) return { title: siteConfig.brandName, robots: { index: false } };
+
+  const title = settings.seoTitle || `${settings.artistName} | ${settings.tagline}`;
+  const description = settings.seoDescription || settings.bioShort;
+  const images = heroPhoto ? [{ url: heroPhoto.url, alt: heroPhoto.title }] : undefined;
+
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: "/" },
+    openGraph: { type: "website", locale: "pt_BR", url: "/", siteName: settings.artistName, title, description, images },
+    twitter: { card: images ? "summary_large_image" : "summary", title, description, images: images?.map((image) => image.url) },
+  };
+}
+
+export default async function HomePage() {
+  const data = await getPublicSiteData();
+  const { settings } = data;
+
+  if (!settings) {
+    return (
+      <main className="flex min-h-dvh items-center justify-center px-6 text-center">
+        <div>
+          <p className="font-display text-4xl font-extrabold uppercase">
+            {siteConfig.brandName}
+            <span className="text-brand">.</span>
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          <p className="mt-3 text-muted">Site em configuração. Volte em breve.</p>
         </div>
       </main>
-    </div>
+    );
+  }
+
+  const whatsappHref = whatsappUrl(settings.whatsappNumber, settings.whatsappDefaultMessage);
+
+  const links: NavLink[] = [
+    { href: "#sobre", label: "Sobre" },
+    ...(data.packages.length > 0 ? [{ href: "#formatos", label: "Formatos" }] : []),
+    { href: "#agenda", label: "Agenda" },
+    ...(data.media.length > 0 ? [{ href: "#midia", label: "Mídia" }] : []),
+    { href: "#contratar", label: "Contratar" },
+  ];
+
+  return (
+    <>
+      <JsonLd data={data} />
+      <SiteHeader brand={settings.artistName} links={links} whatsappHref={whatsappHref} />
+      <main>
+        <Hero
+          settings={settings}
+          photo={data.heroPhoto}
+          nextEvent={data.events[0] ?? null}
+          bookedDates={data.events.length}
+        />
+        <Authority settings={settings} />
+        {data.packages.length > 0 ? (
+          <PackagesSection packages={data.packages} artistName={settings.artistName} whatsappNumber={settings.whatsappNumber} />
+        ) : null}
+        <AgendaSection events={data.events} whatsappHref={whatsappHref} />
+        {data.media.length > 0 ? <GallerySection items={data.media} /> : null}
+        <BookingSection settings={settings} photos={data.media.filter((item) => item.type === "PHOTO")} whatsappHref={whatsappHref} />
+      </main>
+      <SiteFooter settings={settings} links={links} whatsappHref={whatsappHref} year={data.year} />
+      <WhatsappFloat href={whatsappHref} />
+    </>
   );
 }

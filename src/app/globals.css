@@ -1,26 +1,93 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Identidade "Stage & Nightlife Editorial" */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-syne), var(--font-inter), ui-sans-serif, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  --color-ink: #09090b;
+  --color-surface: #121216;
+  --color-line: #27272a;
+  --color-fg: #fafafa;
+  --color-muted: #a1a1aa;
+  /* Vermelho palco (acento primário) e azul elétrico (secundário) */
+  --color-brand: #ef4444;
+  --color-brand-strong: #dc2626;
+  --color-brand-soft: #fca5a5;
+  --color-electric: #3b82f6;
+  --color-electric-strong: #2563eb;
+  --color-electric-soft: #93c5fd;
+
+  --animate-marquee: marquee 45s linear infinite;
+  --animate-rise: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-eq: eq 1.2s ease-in-out infinite alternate;
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+  @keyframes eq {
+    from {
+      transform: scaleY(0.25);
+    }
+    to {
+      transform: scaleY(1);
+    }
   }
 }
 
+html {
+  color-scheme: dark;
+  background: var(--color-ink);
+  scroll-behavior: smooth;
+  /* Desconta o header fixo ao rolar para as âncoras. */
+  scroll-padding-top: 5rem;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* Luz de palco: vermelho e azul em baixa opacidade sobre o preto. */
+  background:
+    radial-gradient(60rem 40rem at 0% 0%, rgb(239 68 68 / 0.07), transparent 70%),
+    radial-gradient(60rem 40rem at 100% 15%, rgb(59 130 246 / 0.07), transparent 70%),
+    var(--color-ink);
+  background-repeat: no-repeat;
+  color: var(--color-fg);
+}
+
+::selection {
+  background: var(--color-brand);
+  color: var(--color-ink);
+}
+
+/* Seções surgem ao entrar na tela, só em navegadores com scroll-driven animations. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

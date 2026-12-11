@@ -54,7 +54,7 @@ export function TagInput({ name, label, defaultValue = [], placeholder, error, h
         {label}
       </label>
       <div
-        className={`flex min-h-11 flex-wrap items-center gap-2 rounded-lg border bg-[#09090B] px-2 py-1.5 transition-colors focus-within:border-[#F97316] focus-within:ring-2 focus-within:ring-[#F97316]/30 ${error ? "border-red-400" : "border-white/10"}`}
+        className={`flex min-h-11 flex-wrap items-center gap-2 rounded-lg border bg-[#09090B] px-2 py-1.5 transition-colors focus-within:border-[#EF4444] focus-within:ring-2 focus-within:ring-[#EF4444]/30 ${error ? "border-red-400" : "border-white/10"}`}
       >
         {tags.map((tag) => (
           <span

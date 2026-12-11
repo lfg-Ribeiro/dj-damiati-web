@@ -37,7 +37,7 @@ async function Users() {
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="font-semibold">{user.name}</p>
                   <RoleBadge role={user.role} />
-                  {isSelf ? <Badge tone="orange">Você</Badge> : null}
+                  {isSelf ? <Badge tone="brand">Você</Badge> : null}
                   {user.active ? null : <Badge tone="red">Desativado</Badge>}
                 </div>
                 <p className="mt-0.5 truncate text-sm text-zinc-400">{user.email}</p>

@@ -70,7 +70,7 @@ async function Agenda({ searchParams }: PageProps) {
 
       {events.length === 0 ? (
         <EmptyState icon={CalendarDays} title={filters[filter].empty}>
-          <Link href="/admin/agenda/novo" className="text-[#FDBA74] underline-offset-4 hover:underline">
+          <Link href="/admin/agenda/novo" className="text-[#FCA5A5] underline-offset-4 hover:underline">
             Cadastrar um show
           </Link>
         </EmptyState>
@@ -92,7 +92,7 @@ async function Agenda({ searchParams }: PageProps) {
                   <p className="flex items-center gap-2 font-semibold">
                     <span className="truncate">{event.title}</span>
                     {event.featured ? (
-                      <Star aria-label="Em destaque" className="size-4 shrink-0 fill-[#F97316] text-[#F97316]" />
+                      <Star aria-label="Em destaque" className="size-4 shrink-0 fill-[#EF4444] text-[#EF4444]" />
                     ) : null}
                   </p>
                   <p className="mt-0.5 text-sm text-zinc-400">
@@ -107,7 +107,7 @@ async function Agenda({ searchParams }: PageProps) {
                         href={event.ticketUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold text-[#FDBA74] ring-1 ring-white/15 ring-inset hover:bg-white/5"
+                        className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold text-[#FCA5A5] ring-1 ring-white/15 ring-inset hover:bg-white/5"
                       >
                         <Ticket aria-hidden className="size-3.5" />
                         Ingressos

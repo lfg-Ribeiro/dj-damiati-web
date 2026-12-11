@@ -28,7 +28,7 @@ async function ServicePackages() {
   if (packages.length === 0) {
     return (
       <EmptyState icon={Package} title="Nenhuma modalidade cadastrada.">
-        <Link href="/admin/modalidades/novo" className="text-[#FDBA74] underline-offset-4 hover:underline">
+        <Link href="/admin/modalidades/novo" className="text-[#FCA5A5] underline-offset-4 hover:underline">
           Criar a primeira
         </Link>
       </EmptyState>

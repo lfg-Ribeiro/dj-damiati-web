@@ -111,7 +111,7 @@ async function Overview() {
             <h2 id="proximos" className="text-lg font-semibold">
               Próximos shows
             </h2>
-            <Link href="/admin/agenda" className="flex items-center gap-1 text-sm font-medium text-[#FDBA74] hover:text-[#F97316]">
+            <Link href="/admin/agenda" className="flex items-center gap-1 text-sm font-medium text-[#FCA5A5] hover:text-[#EF4444]">
               Ver agenda <ArrowRight aria-hidden className="size-4" />
             </Link>
           </div>
@@ -154,9 +154,9 @@ async function Overview() {
               <li key={href}>
                 <Link
                   href={href}
-                  className={`flex h-12 items-center gap-3 rounded-lg border border-white/10 bg-[#121216] px-4 text-sm font-medium transition-colors hover:border-[#F97316]/50 hover:text-[#FDBA74] ${ui.focusRing}`}
+                  className={`flex h-12 items-center gap-3 rounded-lg border border-white/10 bg-[#121216] px-4 text-sm font-medium transition-colors hover:border-[#EF4444]/50 hover:text-[#FCA5A5] ${ui.focusRing}`}
                 >
-                  <Icon aria-hidden className="size-4.5 text-[#F97316]" />
+                  <Icon aria-hidden className="size-4.5 text-[#EF4444]" />
                   {label}
                 </Link>
               </li>

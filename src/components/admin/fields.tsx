@@ -130,7 +130,7 @@ export function CheckboxField({
         name={name}
         type="checkbox"
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className="mt-0.5 size-5 shrink-0 cursor-pointer rounded accent-[#F97316]"
+        className="mt-0.5 size-5 shrink-0 cursor-pointer rounded accent-[#EF4444]"
         {...props}
       />
       <div>

@@ -55,9 +55,9 @@ function NavLinks({ items, pathname, onNavigate }: { items: NavItem[]; pathname:
               href={href}
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
-              className={`flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${ui.focusRing} ${active ? "bg-[#F97316]/10 text-[#FDBA74]" : "text-zinc-400 hover:bg-white/5 hover:text-zinc-100"}`}
+              className={`flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${ui.focusRing} ${active ? "bg-[#EF4444]/10 text-[#FCA5A5]" : "text-zinc-400 hover:bg-white/5 hover:text-zinc-100"}`}
             >
-              <Icon aria-hidden className={`size-4.5 ${active ? "text-[#F97316]" : ""}`} />
+              <Icon aria-hidden className={`size-4.5 ${active ? "text-[#EF4444]" : ""}`} />
               {label}
             </Link>
           </li>
@@ -85,7 +85,7 @@ function SidebarContent({
       <div className="flex h-16 shrink-0 items-center px-5">
         <Link href="/admin" onClick={onNavigate} className={`rounded text-lg font-black tracking-tighter uppercase ${ui.focusRing}`}>
           {brandName}
-          <span aria-hidden className="text-[#F97316]">.</span>
+          <span aria-hidden className="text-[#EF4444]">.</span>
         </Link>
       </div>
 
@@ -145,7 +145,7 @@ export function AdminShell({ brandName, user, children }: { brandName: string; u
       <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-white/10 bg-[#09090B]/90 px-4 backdrop-blur lg:hidden">
         <Link href="/admin" className={`rounded text-lg font-black tracking-tighter uppercase ${ui.focusRing}`}>
           {brandName}
-          <span aria-hidden className="text-[#F97316]">.</span>
+          <span aria-hidden className="text-[#EF4444]">.</span>
         </Link>
         <button
           type="button"

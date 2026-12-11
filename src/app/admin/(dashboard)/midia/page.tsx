@@ -33,7 +33,7 @@ function FeaturedToggle({ item }: { item: MediaItem }) {
       className={ui.iconButton}
       label={item.featured ? `Tirar destaque de ${item.title}` : `Destacar ${item.title}`}
     >
-      <Star aria-hidden className={`size-4 ${item.featured ? "fill-[#F97316] text-[#F97316]" : ""}`} />
+      <Star aria-hidden className={`size-4 ${item.featured ? "fill-[#EF4444] text-[#EF4444]" : ""}`} />
     </ActionButton>
   );
 }
