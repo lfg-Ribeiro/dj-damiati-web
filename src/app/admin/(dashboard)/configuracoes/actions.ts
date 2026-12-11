@@ -11,7 +11,7 @@ export async function saveSettingsAction(_previous: ActionState, formData: FormD
   try {
     await authorize("ADMIN");
 
-    const parsed = settingsSchema.safeParse(formValues(formData, ["featuredArtists"]));
+    const parsed = settingsSchema.safeParse(formValues(formData));
     if (!parsed.success) return invalidFields(parsed.error);
 
     await prisma.siteSettings.upsert({

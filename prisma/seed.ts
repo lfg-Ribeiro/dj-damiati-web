@@ -185,12 +185,18 @@ async function main() {
     await prisma.servicePackage.upsert({ where: { slug: data.slug }, create: data, update: {} });
   }
 
+  if ((await prisma.featuredArtist.count()) === 0) {
+    await prisma.featuredArtist.createMany({
+      data: (siteSettings.featuredArtists as string[]).map((name, index) => ({ name, displayOrder: index + 1 })),
+    });
+  }
+
   for (const data of events) {
     await prisma.event.upsert({ where: { id: data.id }, create: data, update: {} });
   }
 
   console.log(
-    `Seed concluído: configurações do site, ${servicePackages.length} pacotes e ${events.length} eventos.`,
+    `Seed concluído: configurações do site, artistas, ${servicePackages.length} pacotes e ${events.length} eventos.`,
   );
 }
 

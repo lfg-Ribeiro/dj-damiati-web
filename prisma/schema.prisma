@@ -67,6 +67,8 @@ model SiteSettings {
   pressKitUpdatedAt      DateTime?
   techRiderUrl           String?
   techRiderUpdatedAt     DateTime?
+  /// Obsoleto desde a Etapa 6: os artistas ficam em FeaturedArtist. Mantido só para a
+  /// migração (scripts/migrate-artists.ts) e como reserva enquanto ela não roda.
   featuredArtists        String[]
   seoTitle               String?
   seoDescription         String?
@@ -137,4 +139,18 @@ model LoginAttempt {
 
   @@index([key, createdAt])
   @@index([createdAt])
+}
+
+/// Artistas com quem o DJ já dividiu palco, exibidos na esteira da home.
+model FeaturedArtist {
+  id           String   @id @default(cuid())
+  name         String
+  /// URL pública do logotipo no bucket (pasta artists/), mesma convenção de MediaItem.url.
+  logoUrl      String?
+  displayOrder Int      @default(0)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([active, displayOrder])
 }

@@ -5,7 +5,6 @@ import {
   optionalText,
   optionalUrl,
   requiredText,
-  tagList,
 } from "@/lib/validations/shared";
 
 export const settingsSchema = z.object({
@@ -28,7 +27,6 @@ export const settingsSchema = z.object({
   youtubeUrl: optionalUrl,
   contactEmail: optionalEmail,
   baseCity: requiredText("a cidade base", 120),
-  featuredArtists: tagList("artistas", 40, 60),
   seoTitle: optionalText(70),
   seoDescription: optionalText(170),
 });

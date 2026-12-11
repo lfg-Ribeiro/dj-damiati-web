@@ -1,6 +1,6 @@
 /** Regras de upload, usadas no navegador (aviso rápido) e no servidor (validação que vale). */
 
-export type UploadKind = "photo" | "pressKit" | "techRider";
+export type UploadKind = "photo" | "pressKit" | "techRider" | "artistLogo";
 
 type UploadKindConfig = {
   folder: string;
@@ -32,6 +32,14 @@ export const UPLOAD_KINDS: Record<UploadKind, UploadKindConfig> = {
     mimeTypes: { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" },
     accept: "image/jpeg,image/png,image/webp",
     typeError: "Envie uma foto em JPG, PNG ou WebP.",
+  },
+  artistLogo: {
+    folder: "artists",
+    prefix: "logo",
+    maxBytes: 5 * MB,
+    mimeTypes: { "image/png": "png", "image/webp": "webp", "image/jpeg": "jpg" },
+    accept: "image/png,image/webp,image/jpeg",
+    typeError: "Envie o logotipo em PNG (de preferência transparente), WebP ou JPG.",
   },
   pressKit: { ...pdf, prefix: "press-kit" },
   techRider: { ...pdf, prefix: "rider" },

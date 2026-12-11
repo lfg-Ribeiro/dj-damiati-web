@@ -25,8 +25,11 @@
   --animate-eq: eq 1.2s ease-in-out infinite alternate;
 
   @keyframes marquee {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
     to {
-      transform: translateX(-50%);
+      transform: translate3d(-50%, 0, 0);
     }
   }
   @keyframes rise {
@@ -89,5 +92,10 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  /* Exceção pedida pelo cliente: a esteira de artistas anda mesmo com movimento reduzido. */
+  .marquee-always {
+    animation-duration: var(--marquee-duration) !important;
+    animation-iteration-count: infinite !important;
   }
 }

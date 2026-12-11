@@ -70,7 +70,7 @@ export default async function HomePage() {
           nextEvent={data.events[0] ?? null}
           bookedDates={data.events.length}
         />
-        <Authority settings={settings} />
+        <Authority settings={settings} artists={data.artists} />
         {data.packages.length > 0 ? (
           <PackagesSection packages={data.packages} artistName={settings.artistName} whatsappNumber={settings.whatsappNumber} />
         ) : null}

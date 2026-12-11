@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Mic2,
   Package,
   Settings,
   Users,
@@ -29,6 +30,7 @@ const mainNav: NavItem[] = [
   { href: "/admin", label: "Visão geral", icon: LayoutDashboard },
   { href: "/admin/agenda", label: "Agenda", icon: CalendarDays },
   { href: "/admin/modalidades", label: "Modalidades", icon: Package },
+  { href: "/admin/artistas", label: "Artistas", icon: Mic2 },
   { href: "/admin/midia", label: "Fotos e vídeos", icon: Images },
   { href: "/admin/documentos", label: "Press kit e rider", icon: FileText },
 ];

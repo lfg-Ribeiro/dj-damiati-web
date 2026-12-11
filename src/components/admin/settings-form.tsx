@@ -7,7 +7,6 @@ import { TextAreaField, TextField } from "@/components/admin/fields";
 import { FormMessage } from "@/components/admin/form-message";
 import { ui } from "@/components/admin/styles";
 import { SubmitButton } from "@/components/admin/submit-button";
-import { TagInput } from "@/components/admin/tag-input";
 import { useFormAction } from "@/components/admin/use-form-action";
 import { fieldError, type FormAction } from "@/lib/action-state";
 
@@ -33,7 +32,7 @@ export function SettingsForm({ action, settings }: { action: FormAction; setting
 
   return (
     <form onSubmit={onSubmit} noValidate className={`${ui.card} p-5 sm:p-8`}>
-      <Section title="Artista" description="Nome e textos de apresentação.">
+      <Section title="Artista" description="Nome e textos de apresentação. Os artistas com quem já dividiu palco ficam em Artistas, no menu.">
         <div className="grid gap-6 sm:grid-cols-2">
           <TextField name="artistName" label="Nome artístico" defaultValue={value("artistName")} error={err("artistName")} required maxLength={80} />
           <TextField name="baseCity" label="Cidade base" defaultValue={value("baseCity")} error={err("baseCity")} required maxLength={120} />
@@ -41,14 +40,6 @@ export function SettingsForm({ action, settings }: { action: FormAction; setting
         <TextField name="tagline" label="Slogan" defaultValue={value("tagline")} error={err("tagline")} required maxLength={120} />
         <TextAreaField name="bioShort" label="Bio curta" rows={3} defaultValue={value("bioShort")} error={err("bioShort")} hint="Até 300 caracteres. Aparece no topo do site." required maxLength={300} />
         <TextAreaField name="bioFull" label="Bio completa" rows={7} defaultValue={value("bioFull")} error={err("bioFull")} required maxLength={3000} />
-        <TagInput
-          name="featuredArtists"
-          label="Artistas com quem já dividiu palco"
-          defaultValue={settings?.featuredArtists}
-          placeholder="Ex.: MC Livinho"
-          error={err("featuredArtists")}
-          hint="Digite e aperte Enter ou vírgula para adicionar."
-        />
       </Section>
 
       <Section title="Contato" description="Para onde vão os pedidos de orçamento.">

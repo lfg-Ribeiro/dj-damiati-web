@@ -29,6 +29,8 @@ export type PublicEvent = {
   year: string;
 };
 
+export type PublicArtist = { id: string; name: string; logoUrl: string | null };
+
 export type PublicMedia = {
   id: string;
   type: MediaType;
@@ -58,7 +60,7 @@ export async function getPublicSiteData() {
   const now = new Date();
   const today = startOfToday(now);
 
-  const [settings, packages, events, media] = await Promise.all([
+  const [settings, packages, events, media, artistRows] = await Promise.all([
     prisma.siteSettings.findUnique({ where: { id: "default" } }),
     prisma.servicePackage.findMany({
       where: { active: true },
@@ -83,7 +85,17 @@ export async function getPublicSiteData() {
       orderBy: [{ featured: "desc" }, { displayOrder: "asc" }, { createdAt: "desc" }],
       take: MAX_MEDIA,
     }),
+    prisma.featuredArtist.findMany({
+      orderBy: [{ displayOrder: "asc" }, { createdAt: "asc" }],
+      select: { id: true, name: true, logoUrl: true, active: true },
+    }),
   ]);
+
+  // Reserva: enquanto a migração não rodar (tabela vazia), usa os nomes antigos das configurações.
+  const artists: PublicArtist[] =
+    artistRows.length > 0
+      ? artistRows.filter((artist) => artist.active).map(({ id, name, logoUrl }) => ({ id, name, logoUrl }))
+      : (settings?.featuredArtists ?? []).map((name, index) => ({ id: `legacy-${index}`, name, logoUrl: null }));
 
   const publicEvents: PublicEvent[] = events.map((event) => {
     const isPrivate = event.visibility === "PRIVATE_BLOCKED";
@@ -135,7 +147,6 @@ export async function getPublicSiteData() {
       youtubeUrl: settings.youtubeUrl,
       contactEmail: settings.contactEmail,
       baseCity: settings.baseCity,
-      featuredArtists: settings.featuredArtists,
       seoTitle: settings.seoTitle,
       seoDescription: settings.seoDescription,
       pressKitUrl: settings.pressKitUrl,
@@ -145,6 +156,7 @@ export async function getPublicSiteData() {
       updatedAt: settings.updatedAt,
     },
     packages,
+    artists,
     events: publicEvents,
     media: publicMedia,
     heroPhoto: heroPhoto ?? null,
