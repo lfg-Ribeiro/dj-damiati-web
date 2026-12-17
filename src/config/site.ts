@@ -5,12 +5,7 @@ export const siteConfig = {
   timeZone: "America/Sao_Paulo",
 } as const;
 
-/**
- * Crédito de desenvolvimento exibido no rodapé público ("Desenvolvido por …").
- * Troque `url` pelo seu contato (ex.: "https://wa.me/55DDDNUMERO", "https://instagram.com/usuario"
- * ou o endereço do portfólio). Enquanto estiver vazio ou "#", o nome aparece sem link.
- */
 export const DEVELOPER_CREDIT = {
   name: "Luan Ribeiro",
-  url: "",
+  url: "wa.me/+5545920025315",
 } as const;
