@@ -7,5 +7,5 @@ export const siteConfig = {
 
 export const DEVELOPER_CREDIT = {
   name: "Luan Ribeiro",
-  url: "wa.me/+5545920025315",
+  url: "https://wa.me/5545920025315?text=Ol%C3%A1%2C%20Luan!%20Vi%20o%20site%20do%20DJ%20Damiati%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto.",
 } as const;
